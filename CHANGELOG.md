@@ -14,4 +14,20 @@
 - **Options considered:** For the search form state, keep it inside `SearchBar` and notify the parent on submit, or keep it in `App` and pass values/handlers through props. We considered where the values are needed and which component submits the API search. Reading: `docs/hooks.md` → Basic Hooks (`useState`); `docs/TASK.md` → Feature 2.
 - **Decision & justification:** Chose `App` as the owner because the data is needed there to send the API request; `SearchBar` can submit it through a function prop. Split components to follow single responsibility and make them easier to test and reuse.
 - **Concepts explained:** Props pass values and callback functions between a parent and child component; the parent can own state while a child displays and edits it through callbacks.
-- **TODO:** Make the search input and units selector controlled before adding API requests.
+- **TODO:** Implement the initial search request through an effect before adding saved-location refetches.
+
+## 2026-12-10 — Controlled search form and shared types
+
+- **Did:** Made the search form controlled by state in `App.tsx`, passed values and handlers to `SearchBar` through props, and added the `Units` and `SearchBarProps` types in `src/types.ts`.
+- **Options considered:** Keep form state within `SearchBar` or in `App` and pass it through props; considered where the search values are needed and which component will initiate the API request.
+- **Decision & justification:** Chose `App` as the state owner because the data is needed there to send the API request; `SearchBar` submits through a function prop. Extracted shared types to follow DRY and maintain the data shape in one place.
+- **Concepts explained:** Controlled inputs read their values from React state; props pass data and callbacks between parent and child.
+- **TODO:** Connect the submit handler to the weather search.
+
+## 2026-12-10 — Weather API and effect cleanup
+
+- **Did:** Recorded the source and cleanup approach for the initial weather search; implementation remains pending.
+- **Options considered:** Open-Meteo, another public API without a key, or a local mock. For effect cleanup, abort the request with `AbortController` or ignore its result after a newer request/unmount. Criteria: required weather/location data, unit support, response mapping, and preventing stale results. Reading: `docs/TASK.md` → Features 3 and 6; `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Chose Open-Meteo because it is free, needs no API key, and supports metric/imperial parameters. Chose `AbortController` because it physically cancels the network request, preventing an old response from overwriting the current interface.
+- **Concepts explained:** An effect runs side-effect work such as fetching; its cleanup can abort a request when the effect is replaced or the component unmounts.
+- **TODO:** Implement and test the initial search flow, loading state, and human-readable errors; then revisit effects for per-location refetch.
