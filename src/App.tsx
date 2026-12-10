@@ -6,16 +6,29 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-
+import { useState } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
 import { SavedLocations } from './components/SavedLocations';
+import type { Units } from './types';
 
 export function App() {
+  const [city, setCity] = useState('');
+  const [units, setUnits] = useState<Units>('metric');
+
+  const handleSearch = (searchCity: string, searchUnits: Units) => {
+    console.log(`Поиск запущен для:`, searchCity, `с единицами:`, searchUnits);
+  };
   return (
     <main>
       <h1>Weather Dashboard</h1>
-      <SearchBar />
+      <SearchBar
+        city={city}
+        setCity={setCity}
+        units={units}
+        setUnits={setUnits}
+        onSearch={handleSearch}
+      />
       <WeatherCard />
       <SavedLocations />
     </main>
