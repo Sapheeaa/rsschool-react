@@ -30,7 +30,7 @@ export function App() {
           { signal: controller.signal },
         );
         const geoData = await geoRes.json();
-        if (!geoData.results || geoData.result.length === 0) {
+        if (!geoData.results || geoData.results.length === 0) {
           throw new Error('Город не найден');
         }
 
@@ -79,9 +79,7 @@ export function App() {
         setUnits={setUnits}
         onSearch={handleSearch}
       />
-
       <WeatherCard weather={weather} isLoading={isLoading} error={error} />
-
       <SavedLocations />
     </main>
   );
