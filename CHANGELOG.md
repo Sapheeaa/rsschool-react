@@ -70,3 +70,10 @@
 - **Q3: Why doesn't "Refresh" use the Geocoder to find coordinates again?**
   - **Answer:** During the initial search, coordinates are fetched and saved inside the `SavedLocation` object. When "Refresh" is clicked, the app takes these already saved coordinates and makes a direct request to the Weather API, saving a network call.
 - **Concepts explained:** React detects state changes by comparing object references in memory (shallow comparison). The reducer uses the spread operator (`...state`) to create a new array reference, signaling React to re-render. Mutating the old array directly (`state.push(...)`) would keep the same reference and React would not update the UI.
+
+## 2026-12-13 — Error Boundary and Final Tests
+
+- **Did:** Implemented the `ErrorBoundary` class component to catch rendering errors and prevent the app from crashing with a blank screen. Wrapped the main `App` in `main.tsx`. Added tests for the error boundary.
+- **Options considered:** Using a third-party library (e.g., `react-error-boundary`) vs. writing a native class component.
+- **Decision & justification:** Chose the native class component because React doesn't provide a built-in hook for error boundaries. The fallback UI shows a friendly message and a reload button. `main.tsx` was excluded from test coverage (via config) because it's an entry point, while the boundary itself is fully tested by simulating a child component that throws an error.
+- **Concepts explained:** Error boundaries use `getDerivedStateFromError` to update state and render a fallback UI, and `componentDidCatch` to log the error.

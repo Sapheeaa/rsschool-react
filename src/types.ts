@@ -53,3 +53,12 @@ export interface LocationCardProps {
   onRemove: (id: number) => void;
   onRefresh: (id: number) => void;
 }
+
+import type { ReactNode } from 'react';
+
+export interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+export interface ErrorBoundaryState {
+  hasError: boolean;
+}
