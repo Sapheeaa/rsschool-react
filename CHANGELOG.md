@@ -59,3 +59,14 @@
   1. Used a single call to `useLocalStorage` in `App` to get both the initial value and the setter, avoiding duplicate hook calls. This ensures the reducer initializes with persisted data and syncs back via `useEffect`.
   2. Wrote tests using `renderHook` to verify the hook works exactly like `useState`. Tested four key scenarios: returning the initial value on a fresh load, saving and reading data, supporting function-callbacks (`prev => next`), and gracefully falling back to the initial value if `localStorage` contains corrupted JSON.
 - **Concepts explained:** A custom hook can share stateful logic. The `useLocalStorage` hook uses lazy initialization in `useState` to read from the browser storage once on mount, and a `try/catch` block to prevent the app from crashing if `JSON.parse` fails on bad data.
+
+## 2026-12-13 — Knowledge Check (Saved Locations Logic)
+
+- **Did:** Verified understanding of the saved locations data flow through a Q&A session.
+- **Q1: Where do saved cities come from on page load?**
+  - **Answer:** From `localStorage`. The `useLocalStorage` hook reads the data on initial mount.
+- **Q2: What happens under the hood when "Save Location" is clicked?**
+  - **Answer:** The `handleSave` function is called. It creates a city object and makes a `dispatch`. The reducer catches the action, checks for duplicates by `id`, and if none exist, returns a new array with the new city appended.
+- **Q3: Why doesn't "Refresh" use the Geocoder to find coordinates again?**
+  - **Answer:** During the initial search, coordinates are fetched and saved inside the `SavedLocation` object. When "Refresh" is clicked, the app takes these already saved coordinates and makes a direct request to the Weather API, saving a network call.
+- **Concepts explained:** React detects state changes by comparing object references in memory (shallow comparison). The reducer uses the spread operator (`...state`) to create a new array reference, signaling React to re-render. Mutating the old array directly (`state.push(...)`) would keep the same reference and React would not update the UI.
