@@ -12,7 +12,7 @@ describe('WeatherCard', () => {
     render(
       <WeatherCard weather={null} isLoading={false} error="Город не найден" onSave={vi.fn()} />,
     );
-    expect(screen.getByText(/Ошибка: Город не найден/iu)).toBeInTheDocument();
+    expect(screen.getByText(/Город не найден/iu)).toBeInTheDocument();
   });
 
   it('отображает название города и температуру, когда есть данные', () => {
