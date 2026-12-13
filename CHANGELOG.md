@@ -39,3 +39,23 @@
 - **Decision & justification:** Followed the previously recorded choices: Open-Meteo was selected because it is free, needs no API key, and supports metric/imperial parameters; `AbortController` was selected to cancel outdated requests.
 - **Concepts explained:** The effect cleanup aborts requests when the search changes or the component unmounts; `AbortError` is expected cancellation, not a user-facing failure.
 - **TODO:** Implement saved locations using the already selected `useReducer` approach. Decide and record the broader test strategy before testing the custom hook, reducer, and Error Boundary.
+
+## 2026-12-13 — Saved Locations, Refetch logic, and Testing strategy
+
+- **Did:** Implemented `SavedLocation` types, `savedLocationsReducer`, and connected the UI to save, remove, and refetch weather for specific cities. Added comprehensive tests for the reducer, UI components, and App integration, achieving >80% test coverage.
+- **Options considered:** For `ADD_LOCATION`: ignore duplicates vs overwrite. For `UPDATE_LOCATION`: merge fields vs full replace. For testing: test reducer as a pure function only vs testing reducer + UI integration.
+- **Decision & justification:**
+  1. Chose to **ignore duplicates** in `ADD_LOCATION` to prevent overwriting freshly updated data with stale data from the search form.
+  2. Chose to **merge fields** in `UPDATE_LOCATION` using the spread operator, so partial updates (like temperature) don't wipe out the city name and coordinates.
+  3. Chose **both pure reducer tests and UI tests**. Pure tests verify state transitions (filter, map, spread), while UI tests in `App.test.tsx` verify that button clicks correctly trigger `dispatch` and update the DOM.
+- **Concepts explained:** Implemented `handleRefetch` using saved coordinates to skip the geocoding step. Used `.find()` to locate the city in the array and `dispatch` to update its status to `loading`, then `success` or `error`. Mocked `fetch` in tests using `vi.fn()` to simulate network responses.
+- **TODO:** Implement the custom `useLocalStorage` hook to persist the saved locations list across page reloads. Then, design and implement the Error Boundary.
+
+## 2026-12-13 — Local Storage Integration & Testing
+
+- **Did:** Integrated the `useLocalStorage` custom hook into `App.tsx` to persist the saved locations list. Wrote comprehensive unit tests for the hook, achieving >90% total project test coverage.
+- **Options considered:** Storing the list in memory only vs. syncing with `localStorage` via a custom hook. For testing, mocking the entire `localStorage` API vs. using the real `window.localStorage` provided by the test environment (jsdom).
+- **Decision & justification:**
+  1. Used a single call to `useLocalStorage` in `App` to get both the initial value and the setter, avoiding duplicate hook calls. This ensures the reducer initializes with persisted data and syncs back via `useEffect`.
+  2. Wrote tests using `renderHook` to verify the hook works exactly like `useState`. Tested four key scenarios: returning the initial value on a fresh load, saving and reading data, supporting function-callbacks (`prev => next`), and gracefully falling back to the initial value if `localStorage` contains corrupted JSON.
+- **Concepts explained:** A custom hook can share stateful logic. The `useLocalStorage` hook uses lazy initialization in `useState` to read from the browser storage once on mount, and a `try/catch` block to prevent the app from crashing if `JSON.parse` fails on bad data.

@@ -4,6 +4,7 @@ import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
 import { SavedLocations } from './components/SavedLocations';
 import type { Units, WeatherData, SavedLocation } from './types';
+import { useLocalStorage } from './hooks/useLocalStorage';
 
 // eslint-disable-next-line max-lines-per-function
 export function App() {
@@ -15,8 +16,16 @@ export function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+  const [initialLocations, setStoredLocations] = useLocalStorage<SavedLocation[]>(
+    'saved_locations',
+    [],
+  );
 
+  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, initialLocations);
+
+  useEffect(() => {
+    setStoredLocations(savedLocations);
+  }, [savedLocations, setStoredLocations]);
   const handleSearch = (searchCity: string, searchUnits: Units) => {
     setSearchQuery({ city: searchCity, units: searchUnits });
   };
