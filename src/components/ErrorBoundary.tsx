@@ -1,5 +1,5 @@
-import { Component, type ErrorInfo } from "react";
-import type { ErrorBoundaryProps, ErrorBoundaryState } from "../types";
+import { Component, type ErrorInfo } from 'react';
+import type { ErrorBoundaryProps, ErrorBoundaryState } from '../types';
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public state: ErrorBoundaryState = {
@@ -10,7 +10,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error(" Uncought error:", error, errorInfo);
+    console.error(' Uncought error:', error, errorInfo);
   }
   public render() {
     if (this.state.hasError) {
