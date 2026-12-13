@@ -5,6 +5,7 @@ import { WeatherCard } from './components/WeatherCard';
 import { SavedLocations } from './components/SavedLocations';
 import type { Units, WeatherData, SavedLocation } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import './App.css';
 
 // eslint-disable-next-line max-lines-per-function
 export function App() {

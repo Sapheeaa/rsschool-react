@@ -1,4 +1,5 @@
 import type { LocationCardProps } from '../types';
+import './LocationCard.css';
 
 export function LocationCard({ location, onRemove, onRefresh }: LocationCardProps) {
   let weatherContent: React.ReactNode;
@@ -17,8 +18,10 @@ export function LocationCard({ location, onRemove, onRefresh }: LocationCardProp
     <div className="location-card-container">
       <h3>{location.name}</h3>
       {weatherContent}
-      <button onClick={() => onRemove(location.id)}>Remove</button>
-      <button onClick={() => onRefresh(location.id)}>Refresh</button>
+      <div className="buttons-group">
+        <button onClick={() => onRemove(location.id)}>Remove</button>
+        <button onClick={() => onRefresh(location.id)}>Refresh</button>
+      </div>
     </div>
   );
 }

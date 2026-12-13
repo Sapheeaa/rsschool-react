@@ -1,4 +1,5 @@
 import type { WeatherCardPrors } from '../types';
+import './WeatherCard.css';
 
 export function WeatherCard({ weather, isLoading, error, onSave }: WeatherCardPrors) {
   if (isLoading) {

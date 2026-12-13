@@ -1,5 +1,6 @@
 import type { SavedLocationsProps } from '../types';
 import { LocationCard } from './LocationCard';
+import './SavedLocations.css';
 
 export function SavedLocations({ locations, onRemove, onRefresh }: SavedLocationsProps) {
   if (locations.length === 0) {

@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo } from 'react';
 import type { ErrorBoundaryProps, ErrorBoundaryState } from '../types';
+import './ErrorBoundary.css';
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public state: ErrorBoundaryState = {

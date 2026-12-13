@@ -1,5 +1,6 @@
 import type { SearchBarProps, Units } from '../types';
 import type { FormEvent } from 'react';
+import './SearchBar.css';
 
 export function SearchBar({ city, setCity, units, setUnits, onSearch }: SearchBarProps) {
   const handleSubmit = (e: FormEvent) => {

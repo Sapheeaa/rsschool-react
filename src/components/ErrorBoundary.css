@@ -1,0 +1,35 @@
+.error-content {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 40px 20px;
+  text-align: center;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  max-width: 500px;
+  margin: 100px auto;
+}
+
+.error-content h1 {
+  font-size: 2rem;
+  margin-bottom: 15px;
+  color: #ef4444;
+  text-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+  background: none;
+  -webkit-text-fill-color: initial;
+}
+
+.error-content p {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 25px;
+}
+
+.error-content button {
+  background: var(--accent);
+  color: #0f172a;
+  padding: 12px 24px;
+  font-size: 1rem;
+  border-radius: 25px;
+}

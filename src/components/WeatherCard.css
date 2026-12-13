@@ -1,0 +1,32 @@
+.weather-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.weather-card h3 {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.weather-card p {
+  font-size: 1.2rem;
+  margin: 5px 0;
+  color: var(--text-muted);
+}
+
+.weather-card button {
+  margin-top: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--text-main);
+  border: 1px solid var(--glass-border);
+}
+
+.weather-card button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
