@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useReducer } from 'react';
+import { savedLocationsReducer } from './savedLocationsReducer';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
 import { SavedLocations } from './components/SavedLocations';
-import type { Units, WeatherData } from './types';
+import type { Units, WeatherData, SavedLocation } from './types';
 
 // eslint-disable-next-line max-lines-per-function
 export function App() {
@@ -14,8 +15,61 @@ export function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+
   const handleSearch = (searchCity: string, searchUnits: Units) => {
     setSearchQuery({ city: searchCity, units: searchUnits });
+  };
+
+  const handleSave = (weatherToSave: WeatherData) => {
+    const isAlreadySaved = savedLocations.some((loc) => loc.id === weatherToSave.id);
+    if (isAlreadySaved) return;
+
+    const newLocation: SavedLocation = {
+      id: weatherToSave.id,
+      name: weatherToSave.cityName,
+      latitude: weatherToSave.latitude,
+      longitude: weatherToSave.longitude,
+      units: weatherToSave.units,
+      status: 'success',
+      temperature: weatherToSave.temperature,
+      error: null,
+    };
+
+    dispatch({ type: 'ADD_LOCATION', payload: newLocation });
+  };
+
+  const handleRemove = (id: number) => {
+    dispatch({ type: 'REMOVE_LOCATION', payload: { id } });
+  };
+
+  const handleRefresh = async (id: number) => {
+    const locationToUpdate = savedLocations.find((loc) => loc.id === id);
+    if (!locationToUpdate) return;
+
+    dispatch({ type: 'UPDATE_LOCATION', payload: { id, status: 'loading', error: null } });
+
+    try {
+      const tempUnit = locationToUpdate.units === 'metric' ? 'celsius' : 'fahrenheit';
+      const weatherRes = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${locationToUpdate.latitude}&longitude=${locationToUpdate.longitude}&current_weather=true&temperature_unit=${tempUnit}`,
+      );
+      const weatherData = await weatherRes.json();
+
+      dispatch({
+        type: 'UPDATE_LOCATION',
+        payload: {
+          id,
+          status: 'success',
+          temperature: weatherData.current_weather.temperature,
+        },
+      });
+    } catch {
+      dispatch({
+        type: 'UPDATE_LOCATION',
+        payload: { id, status: 'error', error: 'Не удалось обновить погоду' },
+      });
+    }
   };
 
   useEffect(() => {
@@ -45,8 +99,11 @@ export function App() {
 
         // 3. Сохраняем результат
         setWeather({
+          id: geoData.results[0].id,
           cityName: `${name}, ${country}`,
           temperature: weatherData.current_weather.temperature,
+          latitude,
+          longitude,
           weatherCode: weatherData.current_weather.weathercode,
           units: searchQuery.units,
         });
@@ -79,8 +136,12 @@ export function App() {
         setUnits={setUnits}
         onSearch={handleSearch}
       />
-      <WeatherCard weather={weather} isLoading={isLoading} error={error} />
-      <SavedLocations />
+      <WeatherCard weather={weather} isLoading={isLoading} error={error} onSave={handleSave} />
+      <SavedLocations
+        locations={savedLocations}
+        onRemove={handleRemove}
+        onRefresh={handleRefresh}
+      />
     </main>
   );
 }

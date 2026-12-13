@@ -31,3 +31,11 @@
 - **Decision & justification:** Chose Open-Meteo because it is free, needs no API key, and supports metric/imperial parameters. Chose `AbortController` because it physically cancels the network request, preventing an old response from overwriting the current interface.
 - **Concepts explained:** An effect runs side-effect work such as fetching; its cleanup can abort a request when the effect is replaced or the component unmounts.
 - **TODO:** Implement and test the initial search flow, loading state, and human-readable errors; then revisit effects for per-location refetch.
+
+## 2026-12-12 — Completing weather search
+
+- **Did:** Completed the city geocoding and weather requests, loading and error states, and `WeatherCard` data flow. The student reports the search is verified in the browser, tests pass, and coverage is 97%.
+- **Options considered:** Open-Meteo vs another key-free API or a local mock; abort in-flight requests vs ignore stale results. Criteria: required weather data, units support, and avoiding stale results. Reading: `docs/TASK.md` → Features 3 and 6; `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Followed the previously recorded choices: Open-Meteo was selected because it is free, needs no API key, and supports metric/imperial parameters; `AbortController` was selected to cancel outdated requests.
+- **Concepts explained:** The effect cleanup aborts requests when the search changes or the component unmounts; `AbortError` is expected cancellation, not a user-facing failure.
+- **TODO:** Implement saved locations using the already selected `useReducer` approach. Decide and record the broader test strategy before testing the custom hook, reducer, and Error Boundary.

@@ -1,6 +1,6 @@
 import type { WeatherCardPrors } from '../types';
 
-export function WeatherCard({ weather, isLoading, error }: WeatherCardPrors) {
+export function WeatherCard({ weather, isLoading, error, onSave }: WeatherCardPrors) {
   if (isLoading) {
     return <div className="weather-card">Загрузка погоды...</div>;
   }
@@ -21,6 +21,7 @@ export function WeatherCard({ weather, isLoading, error }: WeatherCardPrors) {
         Температура: {weather.temperature}° {weather.units === 'metric' ? 'C' : 'F'}
       </p>
       <p>Код погоды: {weather.weatherCode}</p>
+      <button onClick={() => onSave(weather)}>Save Location</button>
     </div>
   );
 }
