@@ -64,6 +64,11 @@ export function App() {
       const weatherRes = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${locationToUpdate.latitude}&longitude=${locationToUpdate.longitude}&current_weather=true&temperature_unit=${tempUnit}`,
       );
+
+      if (!weatherRes.ok) {
+        throw new Error('Не удалось получить данные о погоде');
+      }
+
       const weatherData = await weatherRes.json();
 
       dispatch({
@@ -90,9 +95,13 @@ export function App() {
       setError(null);
       try {
         const geoRes = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${searchQuery.city}&count=1&language=en&format=json`,
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchQuery.city)}&count=1&language=en&format=json`,
           { signal: controller.signal },
         );
+        if (!geoRes.ok) {
+          throw new Error('Не удалось получить данные о городе');
+        }
+
         const geoData = await geoRes.json();
         if (!geoData.results || geoData.results.length === 0) {
           throw new Error('Город не найден');
@@ -105,6 +114,11 @@ export function App() {
           `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&temperature_unit=${tempUnit}`,
           { signal: controller.signal },
         );
+
+        if (!weatherRes.ok) {
+          throw new Error('Не удалось получить данные о погоде');
+        }
+
         const weatherData = await weatherRes.json();
 
         // 3. Сохраняем результат
