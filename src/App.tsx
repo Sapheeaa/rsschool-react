@@ -7,6 +7,10 @@ import type { Units, WeatherData, SavedLocation } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import './App.css';
 
+function ErrorTrigger(): null {
+  throw new Error('Тестовая ошибка для ErrorBoundary');
+}
+
 // eslint-disable-next-line max-lines-per-function
 export function App() {
   const [city, setCity] = useState('');
@@ -16,13 +20,14 @@ export function App() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
+  const [refreshId, setRefreshId] = useState<number | null>(null);
   const [initialLocations, setStoredLocations] = useLocalStorage<SavedLocation[]>(
     'saved_locations',
     [],
   );
 
   const [savedLocations, dispatch] = useReducer(savedLocationsReducer, initialLocations);
+  const [shouldThrow, setShouldThrow] = useState(false);
 
   useEffect(() => {
     setStoredLocations(savedLocations);
@@ -53,38 +58,8 @@ export function App() {
     dispatch({ type: 'REMOVE_LOCATION', payload: { id } });
   };
 
-  const handleRefresh = async (id: number) => {
-    const locationToUpdate = savedLocations.find((loc) => loc.id === id);
-    if (!locationToUpdate) return;
-
-    dispatch({ type: 'UPDATE_LOCATION', payload: { id, status: 'loading', error: null } });
-
-    try {
-      const tempUnit = locationToUpdate.units === 'metric' ? 'celsius' : 'fahrenheit';
-      const weatherRes = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${locationToUpdate.latitude}&longitude=${locationToUpdate.longitude}&current_weather=true&temperature_unit=${tempUnit}`,
-      );
-
-      if (!weatherRes.ok) {
-        throw new Error('Не удалось получить данные о погоде');
-      }
-
-      const weatherData = await weatherRes.json();
-
-      dispatch({
-        type: 'UPDATE_LOCATION',
-        payload: {
-          id,
-          status: 'success',
-          temperature: weatherData.current_weather.temperature,
-        },
-      });
-    } catch {
-      dispatch({
-        type: 'UPDATE_LOCATION',
-        payload: { id, status: 'error', error: 'Не удалось обновить погоду' },
-      });
-    }
+  const handleRefresh = (id: number) => {
+    setRefreshId(id);
   };
 
   useEffect(() => {
@@ -149,6 +124,64 @@ export function App() {
     };
   }, [searchQuery]);
 
+  useEffect(() => {
+    if (refreshId === null) return;
+
+    const location = savedLocations.find((loc) => loc.id === refreshId);
+    if (!location) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const fetchRefresh = async () => {
+      dispatch({
+        type: 'UPDATE_LOCATION',
+        payload: { id: refreshId, status: 'loading', error: null },
+      });
+
+      try {
+        const tempUnit = location.units === 'metric' ? 'celsius' : 'fahrenheit';
+        const weatherRes = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current_weather=true&temperature_unit=${tempUnit}`,
+          { signal: controller.signal },
+        );
+
+        if (!weatherRes.ok) {
+          throw new Error('Не удалось получить данные о погоде');
+        }
+
+        const weatherData = await weatherRes.json();
+
+        dispatch({
+          type: 'UPDATE_LOCATION',
+          payload: {
+            id: refreshId,
+            status: 'success',
+            temperature: weatherData.current_weather.temperature,
+          },
+        });
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name !== 'AbortError') {
+          dispatch({
+            type: 'UPDATE_LOCATION',
+            payload: { id: refreshId, status: 'error', error: 'Не удалось обновить погоду' },
+          });
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setRefreshId(null);
+        }
+      }
+    };
+
+    fetchRefresh();
+
+    return () => {
+      controller.abort();
+    };
+  }, [refreshId]);
+
   return (
     <main>
       <h1>Weather Dashboard</h1>
@@ -166,6 +199,11 @@ export function App() {
         onRemove={handleRemove}
         onRefresh={handleRefresh}
       />
+
+      <button type="button" onClick={() => setShouldThrow(true)}>
+        Тест ErrorBoundary
+      </button>
+      {shouldThrow && <ErrorTrigger />}
     </main>
   );
 }
