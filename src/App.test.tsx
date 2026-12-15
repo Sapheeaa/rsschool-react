@@ -11,12 +11,14 @@ describe('App', () => {
   it('успешно ищет город и показывает погоду', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce({
+        ok: true,
         json: () =>
           Promise.resolve({
             results: [{ latitude: 53.9, longitude: 27.5, name: 'Minsk', country: 'Belarus' }],
           }),
       } as Response)
       .mockResolvedValueOnce({
+        ok: true,
         json: () =>
           Promise.resolve({
             current_weather: { temperature: 10, weathercode: 1 },
@@ -39,6 +41,7 @@ describe('App', () => {
 
   it('показывает ошибку, если город не найден', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
       json: () => Promise.resolve({ results: [] }),
     } as Response);
 
@@ -58,6 +61,7 @@ describe('App', () => {
   it('сохраняет город в список и удаляет его', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce({
+        ok: true,
         json: () =>
           Promise.resolve({
             results: [
@@ -66,6 +70,7 @@ describe('App', () => {
           }),
       } as Response)
       .mockResolvedValueOnce({
+        ok: true,
         json: () => Promise.resolve({ current_weather: { temperature: 10, weathercode: 1 } }),
       } as Response);
 
@@ -87,12 +92,14 @@ describe('App', () => {
   it('успешно обновляет погоду при нажатии на Refresh', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce({
+        ok: true,
         json: () =>
           Promise.resolve({
             results: [{ id: 1, latitude: 53.9, longitude: 27.5, name: 'Minsk', country: 'BY' }],
           }),
       } as Response)
       .mockResolvedValueOnce({
+        ok: true,
         json: () => Promise.resolve({ current_weather: { temperature: 10, weathercode: 1 } }),
       } as Response);
 
@@ -105,6 +112,7 @@ describe('App', () => {
     fireEvent.click(saveBtn);
 
     vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
       json: () => Promise.resolve({ current_weather: { temperature: 20, weathercode: 1 } }),
     } as Response);
 
