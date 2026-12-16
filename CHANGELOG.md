@@ -77,3 +77,11 @@
 - **Options considered:** Using a third-party library (e.g., `react-error-boundary`) vs. writing a native class component.
 - **Decision & justification:** Chose the native class component because React doesn't provide a built-in hook for error boundaries. The fallback UI shows a friendly message and a reload button. `main.tsx` was excluded from test coverage (via config) because it's an entry point, while the boundary itself is fully tested by simulating a child component that throws an error.
 - **Concepts explained:** Error boundaries use `getDerivedStateFromError` to update state and render a fallback UI, and `componentDidCatch` to log the error.
+
+## 2026-12-16 — Syncing upstream template
+
+- **Did:** Started merging `rolling-scopes-school/rs-react-setup` branch `functional-components` into `_Sapheeaa`; resolved conflicts by preserving the completed app and its tests, while applying the upstream YAML frontmatter quoting fixes and coverage source include.
+- **Options considered:** Update from the upstream template or from the `functional-components` branch in the personal repository. The upstream history has no common ancestor with `_Sapheeaa`, so integration requires explicitly allowing unrelated histories.
+- **Decision & justification:** Selected upstream and confirmed merging despite the unrelated histories to bring in the requested template changes.
+- **Concepts explained:** Git's normal merge needs a shared ancestor; otherwise Git cannot determine a common base automatically. Conflicts were resolved by retaining completed project files where upstream contained starter placeholders.
+- **TODO:** Run the project checks and complete the merge commit.
